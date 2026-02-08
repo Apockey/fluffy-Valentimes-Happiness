@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .emoji {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .teddy-bear {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .teddy-wrapper {
+            display: inline-block;
+            position: relative;
+            animation: bearWiggle 2s ease-in-out infinite;
+        }
+
+        .teddy-bear img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes bearWiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes wink {
+            0%, 90%, 100% { 
+                opacity: 0;
+            }
+            30%, 60% { 
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        #noBtn {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        #noBtn:hover {
+            background: #d0d0d0;
+        }
+
+        .celebration {
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .celebration .teddy-wrapper {
+            animation: celebrationBounce 1s ease-out;
+            /* Remove wiggle on celebration screen */
+        }
+
+        .celebration-teddy {
+            animation: celebrationBounce 1s ease-out !important;
+        }
+
+        .celebration .teddy-wrapper::after {
+            animation: none;
+        }
+
+        .celebration .teddy-bear {
+            width: 250px;
+            height: 250px;
+        }
+
+        @keyframes celebrationBounce {
+            0% {
+                transform: scale(0) rotate(-180deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .firework {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        .hearts {
+            position: fixed;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: fixed;
+            font-size: 30px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes shootUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(calc(var(--dy) * -1)) translateX(var(--dx)) rotate(var(--rotation)) scale(0.5);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <div class="container">
+        <div class="teddy-wrapper">
+            <div class="teddy-bear">
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTV2ZGE1cTJ2YzY3dG40YTd0YWl6ajU3dG5qa3ljdmRsNGc5OGQ1aCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/QTrG6mjkHEkpFR3DqX/giphy.gif" alt="Donkey from Shrek">
+            </div>
+        </div>
+        
+        <div id="proposal">
+            <h1>Hi Chula</h1>
+            <p class="question">Will you be my Valentine? 💕</p>
+            
+            <div class="buttons">
+                <button id="yesBtn" onclick="yesClicked()">Yes! 😍</button>
+                <button id="noBtn" onclick="noClicked()">No 😢</button>
+            </div>
+        </div>
+
+        <div class="celebration" id="celebration">
+            <div class="teddy-wrapper celebration-teddy">
+                <div class="teddy-bear">
+                    <img src="https://media1.tenor.com/m/r2d4A02RM1UAAAAd/one-piece-duval.gif" alt="Celebration GIF">
+                </div>
+            </div>
+            <h1>OHHH YEEEAAAA sooo MUCH HEKE HEKE! 💖</h1>
+            <p class="question">I can't wait to spend Valentine's Day with you! 🥰</p>
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        let isNoBtnRunning = false;
+
+        // Mouse tracking for button escape
+        document.addEventListener('mousemove', function(e) {
+            if (noClickCount > 0 && !isNoBtnRunning) {
+                const btnRect = noBtn.getBoundingClientRect();
+                const btnCenterX = btnRect.left + btnRect.width / 2;
+                const btnCenterY = btnRect.top + btnRect.height / 2;
+                
+                const mouseX = e.clientX;
+                const mouseY = e.clientY;
+                
+                const distance = Math.sqrt(
+                    Math.pow(mouseX - btnCenterX, 2) + 
+                    Math.pow(mouseY - btnCenterY, 2)
+                );
+                
+                // If mouse gets within 150px, make button run away
+                if (distance < 150) {
+                    isNoBtnRunning = true;
+                    runAwayFromMouse(mouseX, mouseY, btnCenterX, btnCenterY);
+                }
+            }
+        });
+
+        function runAwayFromMouse(mouseX, mouseY, btnX, btnY) {
+            // Calculate direction away from mouse
+            const deltaX = btnX - mouseX;
+            const deltaY = btnY - mouseY;
+            
+            // Normalize and multiply by escape distance
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const escapeDistance = 200;
+            
+            let newX = btnX + (deltaX / distance) * escapeDistance;
+            let newY = btnY + (deltaY / distance) * escapeDistance;
+            
+            // Keep button within viewport
+            const margin = 100;
+            newX = Math.max(margin, Math.min(window.innerWidth - margin, newX));
+            newY = Math.max(margin, Math.min(window.innerHeight - margin, newY));
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.transition = 'all 0.3s ease-out';
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            
+            setTimeout(() => {
+                isNoBtnRunning = false;
+            }, 400);
+        }
+
+        function yesClicked() {
+            document.getElementById('proposal').style.display = 'none';
+            // Hide the first Donkey GIF
+            document.querySelectorAll('.teddy-wrapper')[0].style.display = 'none';
+            document.getElementById('celebration').classList.add('show');
+            
+            // Create massive amount of falling hearts
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => createHeart(), i * 50);
+            }
+
+            // Create fireworks
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createFirework(), i * 300);
+            }
+        }
+
+        function noClicked() {
+            noClickCount++;
+            
+            const phrases = [
+                "Are you sure? 🥺",
+                "Really? 😢",
+                "Please? 🥹",
+                "Think again! 💭",
+                "Don't break my heart! 💔",
+                "Just try clicking yes! 😊",
+                "The yes button looks nice! 👀",
+                "One more chance? 🙏"
+            ];
+
+            // Make yes button bigger and no button smaller
+            const currentYesSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            const currentNoSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+            
+            yesBtn.style.fontSize = (currentYesSize + 5) + 'px';
+            yesBtn.style.padding = (15 + noClickCount * 5) + 'px ' + (40 + noClickCount * 10) + 'px';
+            
+            if (currentNoSize > 12) {
+                noBtn.style.fontSize = (currentNoSize - 3) + 'px';
+                noBtn.style.padding = (15 - noClickCount * 2) + 'px ' + (40 - noClickCount * 4) + 'px';
+            }
+
+            // Change the question text
+            if (noClickCount <= phrases.length) {
+                document.querySelector('.question').textContent = phrases[noClickCount - 1];
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💖';
+            
+            // Randomly choose left or right side
+            const fromLeft = Math.random() > 0.5;
+            
+            if (fromLeft) {
+                heart.style.left = '50px';
+            } else {
+                heart.style.right = '50px';
+            }
+            heart.style.bottom = '0px';
+            
+            // Random trajectory upward and outward
+            const dy = 300 + Math.random() * 400; // How high it goes
+            const dx = (fromLeft ? 1 : -1) * (100 + Math.random() * 300); // How far sideways
+            const rotation = Math.random() * 720 - 360; // Random rotation
+            
+            heart.style.setProperty('--dy', dy + 'px');
+            heart.style.setProperty('--dx', dx + 'px');
+            heart.style.setProperty('--rotation', rotation + 'deg');
+            heart.style.animation = 'shootUp 2s ease-out forwards';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 2000);
+        }
+
+        function createFirework() {
+            const colors = ['#ff0000', '#ff69b4', '#ff1493', '#ffd700', '#ff6347', '#ff00ff'];
+            
+            // Randomly choose left or right side
+            const fromLeft = Math.random() > 0.5;
+            const x = fromLeft ? 100 + Math.random() * 200 : window.innerWidth - 300 + Math.random() * 200;
+            const y = 100 + Math.random() * 300;
+            
+            // Create multiple particles for each firework
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = 100 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.animation = 'explode 1s ease-out forwards';
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>
